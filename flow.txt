@@ -1,0 +1,130 @@
+title Secure Assignment Submission Platform – Grouped & Clean Flow
+direction TB
+
+Start[shape: tri, icon: log-in, color: lightblue, note: "User login: Teacher, Student, Admin"]
+
+%% Teacher Module
+group Teacher Application {
+  T_Auth[icon: user-check, color: orange, note: "JWT + RBAC"]
+  T_Dashboard[icon: layout, color: orange]
+  T_CreateAssign[icon: edit-3, color: yellow, note: "Create & launch assignments"]
+  T_UploadKey[icon: file-upload, color: yellow, note: "Upload solution keys"]
+  T_ReviewSubs[icon: file-text, color: orange, note: "Review AI grades + adjust"]
+  T_Notify[icon: mail, color: pink, note: "Send notifications"]
+  T_Audit[icon: clipboard, color: gray, note: "View audit logs"]
+}
+
+%% Student Module
+group Student Application {
+  S_Auth[icon: user-check, color: lightblue, note: "JWT + OAuth"]
+  S_Dashboard[icon: layout, color: blue]
+  S_ViewAssign[icon: clipboard, color: blue, note: "View active assignments"]
+  S_Submit[icon: upload-cloud, color: yellow, note: "Submit answers (voice/text)"]
+  S_AntiCheat[icon: shield, color: red, note: "Anti-copy/paste protection"]
+  S_History[icon: history, color: blue, note: "Submission history & feedback"]
+  S_Notify[icon: bell, color: pink, note: "View notifications"]
+}
+
+%% Backend APIs
+group Backend APIs {
+  B_Auth[icon: key, color: lightblue]
+  B_Assignments[icon: edit, color: yellow]
+  B_Submissions[icon: upload-cloud, color: yellow]
+  B_AntiCheat[icon: shield, color: red]
+  B_GradingQueue[icon: list, color: teal]
+  B_Results[icon: database, color: yellow]
+  B_Notifications[icon: bell, color: pink]
+  B_Audit[icon: clipboard, color: gray]
+  B_AIProxy[icon: link, color: teal]
+}
+
+%% AI Microservice
+group AI Microservice (Python) {
+  AI_VoiceToText[icon: microphone, color: green, note: "Voice to text"]
+  AI_NLPGrading[icon: brain, color: green, note: "NLP grading"]
+  AI_AntiCheat[icon: shield-alert, color: red, note: "Cheat detection"]
+  AI_Scoring[icon: calculator, color: green, note: "Score & feedback"]
+}
+
+%% Database & Storage
+group Database & Storage {
+  DB_UsersAssign[icon: database, color: gray, note: "Users, assignments, grades"]
+  DB_Submissions[icon: server, color: gray, note: "Store audio/text files"]
+}
+
+%% Admin Module
+group Admin Application {
+  Admin_Auth[icon: user-cog, color: purple]
+  Admin_Dashboard[icon: settings, color: purple]
+  Admin_UserMgmt[icon: users, color: purple]
+  Admin_SysMon[icon: monitor, color: purple]
+  Admin_AIModel[icon: brain, color: green]
+  Admin_Security[icon: shield-check, color: yellow]
+}
+
+End[shape: oval, icon: log-out, color: lightgray, note: "Logout"]
+
+%% Connections
+
+Start --> T_Auth
+Start --> S_Auth
+Start --> Admin_Auth
+
+%% Teacher Flow
+T_Auth --> T_Dashboard
+T_Dashboard --> T_CreateAssign
+T_CreateAssign --> T_UploadKey
+T_CreateAssign -->|Launch| B_Assignments
+
+T_Dashboard --> T_ReviewSubs
+T_ReviewSubs --> B_Results
+T_ReviewSubs --> T_Notify
+T_Dashboard --> T_Audit
+
+%% Student Flow
+S_Auth --> S_Dashboard
+S_Dashboard --> S_ViewAssign
+S_ViewAssign --> S_Submit
+S_Submit --> S_AntiCheat
+S_AntiCheat --> B_AntiCheat
+
+S_Submit --> B_Submissions
+S_Dashboard --> S_History
+S_Dashboard --> S_Notify
+
+%% Backend Connections
+B_Auth --> T_Auth
+B_Auth --> S_Auth
+B_Auth --> Admin_Auth
+
+B_Assignments --> DB_UsersAssign
+B_Submissions --> DB_Submissions
+B_Submissions --> B_GradingQueue
+
+B_GradingQueue --> B_AIProxy
+B_AIProxy --> AI_VoiceToText
+AI_VoiceToText --> AI_NLPGrading
+AI_NLPGrading --> AI_AntiCheat
+AI_AntiCheat --> AI_Scoring
+AI_Scoring --> B_AIProxy
+B_AIProxy --> B_Results
+B_Results --> DB_UsersAssign
+
+B_Notifications --> T_Notify
+B_Notifications --> S_Notify
+B_Notifications --> Admin_Security
+
+B_Audit --> T_Audit
+B_Audit --> Admin_Security
+
+%% Admin Flow
+Admin_Auth --> Admin_Dashboard
+Admin_Dashboard --> Admin_UserMgmt
+Admin_Dashboard --> Admin_SysMon
+Admin_Dashboard --> Admin_AIModel
+Admin_Dashboard --> Admin_Security
+
+%% Logout
+T_Dashboard --> End
+S_Dashboard --> End
+Admin_Dashboard --> End
